@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1317"><title>Secure Cell</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--tx:#132029;--mu:#6a7885;--ac:#0f766e;--bd:#dde3e8;--ov:rgba(10,16,20,.5);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1317;--card:#171e25;--tx:#e8eef2;--mu:#8696a3;--ac:#4fb6a6;--bd:#243039;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1317;--card:#171e25;--tx:#e8eef2;--mu:#8696a3;--ac:#4fb6a6;--bd:#243039;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;width:100%;outline:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+small,.mu{color:var(--mu)}
+#lock{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50;padding:24px}
+.lc{width:100%;max-width:340px;text-align:center;display:grid;gap:12px}
+.lg{width:76px;height:76px;margin:0 auto 4px;border-radius:26px;background:var(--ac);color:var(--bg);display:grid;place-items:center}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}.lc p{margin:0 0 6px}
+.pri{background:var(--ac);color:var(--bg);border-radius:12px;padding:13px;font-weight:600}
+#err{color:#e5484d;min-height:20px;font-size:13px}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:14px 16px 6px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.ib{width:42px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--bd);display:grid;place-items:center}
+.bar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:3px;transition:width .4s}.bar.full i{background:#e5484d}
+.sr{margin:10px 0 4px}
+.bt{display:flex;gap:8px}.lnk{color:var(--ac);padding:8px;font-weight:600}.li svg{flex:none}.li small{display:block}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;margin:4px 0}.seg button{flex:1;padding:9px;border-radius:10px}.seg .on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18);font-weight:600}
+#crumbs{display:flex;align-items:center;overflow-x:auto;white-space:nowrap;color:var(--mu);scrollbar-width:none}
+#crumbs button{padding:6px 8px;border-radius:8px}#crumbs button:last-child{color:var(--tx);font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;padding:8px 16px 120px}
+.card{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--bd);cursor:pointer;transition:transform .15s}
+.card:active{transform:scale(.96)}
+.card>img{width:100%;height:100%;object-fit:cover;display:block}
+.ic{height:100%;display:grid;place-items:center;color:var(--ac);padding-bottom:28px}
+.nm{position:absolute;left:0;right:0;bottom:0;padding:20px 10px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff}
+.mb{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center}
+.pl{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center}
+.empty{grid-column:1/-1;text-align:center;padding:70px 0;color:var(--mu)}.empty p{margin:10px 0 2px;color:var(--tx);font-weight:600}
+#fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:22px;background:var(--ac);color:var(--bg);display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.28);z-index:6}
+#modal{position:fixed;inset:0;background:var(--ov);z-index:55;display:flex;align-items:flex-end;justify-content:center;animation:f .2s}
+.sheet{width:100%;max-width:480px;background:var(--card);border-radius:26px 26px 0 0;padding:20px 14px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;animation:u .25s;max-height:80vh;overflow:auto}
+@keyframes u{from{transform:translateY(40px);opacity:0}}@keyframes f{from{opacity:0}}
+.sheet h3{margin:0 4px 6px;font-size:17px}
+.li{display:flex;align-items:center;gap:12px;padding:13px 10px;border-radius:12px;text-align:left;width:100%}.li:active{background:var(--bg)}.red{color:#e5484d}
+.row{display:flex;gap:8px;margin-top:6px}.row button{flex:1;padding:12px;border-radius:12px;background:var(--ac);color:var(--bg);font-weight:600}.row .g{background:var(--bg);color:var(--tx)}
+#viewer{position:fixed;inset:0;background:#000;color:#fff;z-index:30;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .2s;padding-top:env(safe-area-inset-top,0px)}
+#viewer.on{opacity:1;pointer-events:auto}
+.vh{display:flex;align-items:center;gap:8px;padding:8px 12px}.vh span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vh button{width:40px;height:40px;display:grid;place-items:center}
+#vb{flex:1;min-height:0;display:grid;place-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+#vb img,#vb video{max-width:100%;max-height:100%;object-fit:contain}
+#vb iframe{width:100%;height:100%;border:0;background:#fff}
+.au{display:grid;gap:16px;justify-items:center;padding:24px;text-align:center;width:100%;max-width:420px}.au audio{width:100%}
+.nv{position:absolute;top:50%;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);font-size:24px;line-height:1;margin-top:-21px}#pv{left:10px}#nx{right:10px}
+#rec{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#e5484d;color:#fff;border-radius:26px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;z-index:45}
+#rec button{background:#fff;color:#e5484d;border-radius:18px;padding:8px 14px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#10181e;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:.25s;z-index:60}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="lock"><div class="lc">
+ <div class="lg" data-i="lock" data-s="34"></div><h1 id="lt">Secure Cell</h1><p id="ls" class="mu"></p>
+ <input id="p1" type="password" placeholder="Password" autocomplete="off">
+ <input id="p2" type="password" placeholder="Confirm password" autocomplete="off" hidden>
+ <button id="go" class="pri">Unlock</button><div id="err"></div><button id="rs2" class="lnk">Restore from a backup file</button>
+</div></div>
+<div id="app" hidden>
+ <header><div class="top"><div><h2>Secure Cell</h2><small id="sub"></small></div><div class="bt"><button id="st" class="ib" aria-label="Settings" data-i="sl" data-s="20"></button><button id="lk" class="ib" aria-label="Lock now" data-i="lock" data-s="20"></button></div></div>
+ <div class="bar" id="bar" hidden><i></i></div>
+ <div class="sr"><input id="q" type="search" placeholder="Search files"></div><nav id="crumbs"></nav></header>
+ <main id="grid"></main>
+ <button id="fab" aria-label="Add" data-i="plus" data-s="26"></button>
+</div>
+<div id="viewer"><div class="vh"><button id="vx" aria-label="Close" data-i="x"></button><span id="vt"></span></div><div id="vb"></div>
+ <button id="pv" class="nv" aria-label="Previous">‹</button><button id="nx" class="nv" aria-label="Next">›</button></div>
+<div id="modal" hidden></div>
+<div id="rec" hidden><span>● <b id="rt">0:00</b></span><button id="rs">Stop and save</button></div>
+<div id="toast"></div>
+<input id="ri" type="file" hidden>
+<input id="fi" type="file" multiple hidden accept="image/*,video/*,audio/*,application/pdf">
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P={folder:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.100.9 2 2 2Z',doc:'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8',music:'M9 18V5l12-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',play:'M6 4l14 8-14 8z',image:'M3 3h18v18H3zM9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M21 15l-5-5L5 21',plus:'M12 5v14M5 12h14',more:'M12 12h.01M5 12h.01M19 12h.01',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',x:'M18 6L6 18M6 6l12 12',mic:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3',nf:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9L9.600 3.900A2 2 0 0 0 7.900 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2zM12 11v6M9 14h6',up:'M12 16V4M6 10l6-6 6 6M4 20h16',sl:'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i,+e.dataset.s||22));
+/* ---------- theme ---------- */
+const theme=()=>{try{return localStorage.getItem('sc_theme')||'system'}catch{return'system'}};
+function applyTheme(t){const r=document.documentElement;t=='system'?r.removeAttribute('data-theme'):r.dataset.theme=t;try{localStorage.setItem('sc_theme',t)}catch{}const d=t=='dark'||(t=='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.querySelector('meta[name=theme-color]').content=d?'#0e1317':'#eef1f4'}
+applyTheme(theme());
+const enc=new TextEncoder(),dec=new TextDecoder(),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+let db,key,auth,items=[],cwd=null,lastList=[],idle,hid=0;
+/* ---------- storage (IndexedDB, app-private: never indexed by gallery or file manager) ---------- */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('vault',1);r.onupgradeneeded=()=>['meta','blob','cfg'].forEach(n=>r.result.createObjectStore(n));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(s,m,f)=>new Promise((res,rej)=>{const t=db.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)});
+const get=(s,k)=>tx(s,'readonly',o=>o.get(k)),put=(s,k,v)=>tx(s,'readwrite',o=>o.put(v,k)),del=(s,k)=>tx(s,'readwrite',o=>o.delete(k)),all=s=>tx(s,'readonly',o=>o.getAll());
+/* ---------- encryption: PBKDF2 -> AES-GCM-256; names, folders and thumbnails are encrypted too ---------- */
+async function derive(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(buf){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,data:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)}}
+const unseal=o=>crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},key,o.data);
+async function saveMeta(it){const{id,...r}=it;await put('meta',id,{id,...await seal(enc.encode(JSON.stringify(r)))})}
+async function load(){items=await Promise.all((await all('meta')).map(async m=>({...JSON.parse(dec.decode(await unseal(m))),id:m.id})))}
+/* ---------- helpers ---------- */
+const kind=m=>m.startsWith('image')?'image':m.startsWith('video')?'video':m.startsWith('audio')?'audio':m=='application/pdf'?'pdf':'file';
+const fmt=b=>b<1e6?Math.max(1,Math.round(b/1e3))+' KB':b<1e9?(b/1e6).toFixed(1)+' MB':(b/1e9).toFixed(2)+' GB';
+const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const chain=id=>{const a=[];while(id){const f=items.find(i=>i.id==id);a.unshift(f);id=f.parent}return a};
+const desc=id=>items.filter(i=>i.parent==id).flatMap(i=>[i.id,...desc(i.id)]);
+const toast=(m,keep)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);if(!keep)toast.t=setTimeout(()=>t.classList.remove('on'),1800)};
+function modal(h){const m=$('#modal');m.innerHTML='<div class="sheet">'+h+'</div>';m.hidden=false;m.onclick=e=>{if(e.target==m)m.hidden=true};return m}
+const acts=(m,map)=>m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{m.hidden=true;map[b.dataset.a]()});
+const ask=(title,val='',ok='Save')=>new Promise(r=>{const m=modal(`<h3>${title}</h3><input id="qi" value="${esc(val)}"><div class="row"><button class="g" id="qc">Cancel</button><button id="qo">${ok}</button></div>`),i=$('#qi'),d=v=>{m.hidden=true;r(v)};i.focus();i.select();$('#qc').onclick=()=>d(null);$('#qo').onclick=()=>d(i.value.trim());i.onkeydown=e=>{if(e.key=='Enter')d(i.value.trim())}});
+/* ---------- render ---------- */
+const card=i=>`<div class="card" data-id="${i.id}">${i.thumb?`<img src="${i.thumb}" alt="">`:`<div class="ic">${ic({folder:'folder',audio:'music',video:'play',image:'image'}[i.kind]||'doc',36)}</div>`}${i.kind=='video'&&i.thumb?`<i class="pl">${ic('play',12)}</i>`:''}<div class="nm">${esc(i.name)}</div><button class="mb" data-m="${i.id}" aria-label="More">${ic('more',18)}</button></div>`;
+function render(){
+ const q=$('#q').value.trim().toLowerCase();
+ lastList=items.filter(i=>q?i.name.toLowerCase().includes(q):i.parent==cwd).sort((a,b)=>(a.kind=='folder'?0:1)-(b.kind=='folder'?0:1)||a.name.localeCompare(b.name));
+ $('#crumbs').innerHTML='<button data-go="">All files</button>'+chain(cwd).map(f=>`<span>›</span><button data-go="${f.id}">${esc(f.name)}</button>`).join('');
+ $('#grid').innerHTML=lastList.length?lastList.map(card).join(''):`<div class="empty">${ic('lock',40)}<p>${q?'No matches':'Nothing here yet'}</p><small>${q?'Try another name':'Tap + to add files or make a folder'}</small></div>`;
+ meter();
+}
+let room=Infinity;
+async function meter(){const f=items.filter(i=>i.kind!='folder'),n=f.length+(f.length==1?' file · ':' files · ');let t=n+fmt(f.reduce((a,i)=>a+i.size,0))+' encrypted',p=0,ok=false;
+ try{const e=await navigator.storage.estimate();if(e.quota){ok=true;p=e.usage/e.quota;room=e.quota-e.usage;t=n+fmt(e.usage)+' of '+fmt(e.quota)+' used'}}catch{}
+ $('#sub').textContent=t;$('#bar').hidden=!ok;$('#bar i').style.width=Math.max(1,p*100)+'%';$('#bar').classList.toggle('full',p>.85)}
+$('#crumbs').onclick=e=>{const b=e.target.closest('[data-go]');if(b){cwd=b.dataset.go||null;render()}};
+$('#q').oninput=render;
+$('#grid').onclick=e=>{const m=e.target.closest('[data-m]');if(m)return menu(m.dataset.m);const c=e.target.closest('.card');if(!c)return;const it=items.find(i=>i.id==c.dataset.id);if(it.kind=='folder'){cwd=it.id;$('#q').value='';render()}else view(it.id)};
+/* ---------- viewer ---------- */
+let vi=null,vu=null;
+async function view(id){
+ toast('Decrypting…',1);const it=items.find(x=>x.id==id);vi=it;
+ const buf=await unseal(await get('blob',id));$('#toast').classList.remove('on');
+ if(vu)URL.revokeObjectURL(vu);vu=URL.createObjectURL(new Blob([buf],{type:it.mime}));const k=it.kind;
+ $('#vt').textContent=it.name;
+ $('#vb').innerHTML=k=='image'?`<img src="${vu}" alt="">`:k=='video'?`<video src="${vu}" controls autoplay playsinline></video>`:k=='audio'?`<div class="au">${ic('music',64)}<b>${esc(it.name)}</b><audio src="${vu}" controls autoplay></audio></div>`:k=='pdf'?`<iframe src="${vu}"></iframe>`:'<p class="mu">No preview for this file type</p>';
+ $('#viewer').classList.add('on');
+}
+function closeView(){$('#viewer').classList.remove('on');$('#vb').innerHTML='';if(vu)URL.revokeObjectURL(vu);vu=vi=null}
+function step(d){const fs=lastList.filter(i=>i.kind!='folder'),n=fs.findIndex(i=>i.id==vi?.id)+d;if(fs[n])view(fs[n].id)}
+$('#vx').onclick=closeView;$('#pv').onclick=()=>step(-1);$('#nx').onclick=()=>step(1);
+/* ---------- item actions ---------- */
+function menu(id){const it=items.find(i=>i.id==id),m=modal(`<h3>${esc(it.name)}</h3><button class="li" data-a="r">Rename</button><button class="li" data-a="m">Move to folder</button><button class="li red" data-a="d">Delete</button>`);
+ acts(m,{r:async()=>{const n=await ask('Rename',it.name);if(n){it.name=n;await saveMeta(it);render()}},m:()=>move(it),d:()=>{const m2=modal(`<h3>Delete “${esc(it.name)}”?</h3><small class="mu">${it.kind=='folder'?'Everything inside it will be deleted too. ':''}This can’t be undone.</small><div class="row"><button class="g" id="qc">Cancel</button><button id="qo" style="background:#e5484d;color:#fff">Delete</button></div>`);$('#qc').onclick=()=>m2.hidden=true;$('#qo').onclick=async()=>{m2.hidden=true;for(const x of [it.id,...desc(it.id)]){await del('meta',x);await del('blob',x)}const gone=new Set([it.id,...desc(it.id)]);items=items.filter(i=>!gone.has(i.id));render()}}})}
+function move(it){const bad=new Set([it.id,...desc(it.id)]),fs=items.filter(f=>f.kind=='folder'&&!bad.has(f.id)),m=modal(`<h3>Move to</h3><button class="li" data-d="">All files (top level)</button>${fs.map(f=>`<button class="li" data-d="${f.id}">${esc(chain(f.id).map(x=>x.name).join(' / '))}</button>`).join('')}`);
+ m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{m.hidden=true;it.parent=b.dataset.d||null;await saveMeta(it);render();toast('Moved')})}
+/* ---------- adding files ---------- */
+function thumb(blob,mime){return new Promise(r=>{const k=kind(mime);if(k!='image'&&k!='video')return r(null);const u=URL.createObjectURL(blob),e=document.createElement(k=='image'?'img':'video');
+ const fin=()=>{try{const w=e.naturalWidth||e.videoWidth,h=e.naturalHeight||e.videoHeight,s=260/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(e,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.72))}catch{r(null)}URL.revokeObjectURL(u)};
+ e.onerror=()=>{URL.revokeObjectURL(u);r(null)};if(k=='image')e.onload=fin;else{e.muted=true;e.preload='metadata';e.onloadeddata=()=>{e.currentTime=Math.min(1,(e.duration||2)/2)};e.onseeked=fin}e.src=u})}
+async function addFile(name,mime,blob){const id=uid(),it={id,parent:cwd,kind:kind(mime),name,mime,size:blob.size,t:Date.now(),thumb:await thumb(blob,mime)};await put('blob',id,await seal(await blob.arrayBuffer()));await saveMeta(it);items.push(it)}
+const guess=n=>/\.pdf$/i.test(n)?'application/pdf':'application/octet-stream';
+$('#fi').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0,a=0,sk=0;try{for(const f of fs){await meter();if(f.size*2>room){sk++;continue}toast(`Encrypting ${++n} of ${fs.length-sk}…`,1);await addFile(f.name,f.type||guess(f.name),f);a++}toast(sk?`${a} added, ${sk} skipped: not enough free space`:`${a} added`)}catch{toast('Not enough storage space')}render()};
+async function record(){try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),r=new MediaRecorder(s),ch=[],t0=Date.now();
+ r.ondataavailable=e=>ch.push(e.data);$('#rec').hidden=false;const iv=setInterval(()=>$('#rt').textContent=fmtT((Date.now()-t0)/1000),250);
+ r.onstop=async()=>{clearInterval(iv);s.getTracks().forEach(t=>t.stop());$('#rec').hidden=true;await addFile('Recording '+new Date().toISOString().slice(0,16).replace('T',' '),r.mimeType||'audio/webm',new Blob(ch,{type:r.mimeType||'audio/webm'}));render();toast('Recording saved')};
+ $('#rs').onclick=()=>r.stop();r.start()}catch{toast('Microphone access was blocked')}}
+$('#fab').onclick=()=>{const m=modal(`<button class="li" data-a="f">${ic('up')} Add photos, videos, PDFs, audio</button><button class="li" data-a="n">${ic('nf')} New folder</button><button class="li" data-a="r">${ic('mic')} Record audio</button>`);
+ acts(m,{f:()=>$('#fi').click(),n:async()=>{const n=await ask('New folder','','Create');if(n){const it={id:uid(),parent:cwd,kind:'folder',name:n,size:0,t:Date.now()};await saveMeta(it);items.push(it);render()}},r:record})};
+/* ---------- settings, backup, restore ---------- */
+const b64=b=>{let s='',u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const saveBlob=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+const native=()=>!!window.Capacitor?.isNativePlatform?.();
+async function nativeShare(file){const{Filesystem:F,Share:S}=Capacitor.Plugins,C=3*1024*1024;let uri;
+ for(let o=0;o<file.size;o+=C){const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(file.slice(o,o+C))});
+  if(!o)uri=(await F.writeFile({path:file.name,data,directory:'CACHE'})).uri;else await F.appendFile({path:file.name,data,directory:'CACHE'})}
+ await S.share({title:file.name,url:uri})}
+function settings(){const m=modal(`<h3>Settings</h3><small class="mu" style="margin:0 4px">Appearance</small><div class="seg">${['system','light','dark'].map(x=>`<button data-t="${x}"${x==theme()?' class="on"':''}>${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><small class="mu" style="margin:10px 4px 0">Your data</small><button class="li" data-a="x">${ic('up')}<span>Move to another device<small class="mu">Save an encrypted backup file</small></span></button><button class="li" data-a="r">${ic('up')}<span>Restore from a backup file<small class="mu">Replaces everything in Secure Cell</small></span></button><small class="mu" style="margin:10px 4px 0">Secure Cell</small><button class="li" data-a="i">${ic('lock')}<span>About Secure Cell</span></button>`);
+ m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.t);m.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x==b))});
+ acts(m,{x:exportVault,r:()=>$('#rs2').onclick(),i:about})}
+function about(){modal(`<h3>About Secure Cell</h3><p class="mu" style="margin:0 4px">Secure Cell is a private place for your photos, videos, PDFs and recordings. Everything is encrypted with AES-256 using a key made from your password, and it stays on this device. Nothing is uploaded, and there are no accounts or tracking.</p><p class="mu" style="margin:6px 4px">Your password is never saved and can’t be recovered, so keep it safe. Version 1.0</p><div class="row"><button id="qo">Done</button></div>`);$('#qo').onclick=()=>$('#modal').hidden=true}
+async function exportVault(){toast('Preparing backup…',1);
+ try{let out=new Blob([]),idx=[];
+  for(const it of items.filter(i=>i.kind!='folder')){const r=await get('blob',it.id);if(!r)continue;idx.push({id:it.id,iv:b64(r.iv),len:r.data.byteLength});out=new Blob([out,r.data])}
+  const man=enc.encode(JSON.stringify({app:'securecell',v:1,auth:{salt:b64(auth.salt),check:{iv:b64(auth.check.iv),data:b64(auth.check.data)}},meta:(await all('meta')).map(m=>({id:m.id,iv:b64(m.iv),data:b64(m.data)})),blobs:idx})),n=new Uint8Array(4);
+  new DataView(n.buffer).setUint32(0,man.length);out=new Blob([out,man,n]);
+  const name=`SecureCell-backup-${new Date().toISOString().slice(0,10)}.scell`,file=new File([out],name,{type:'application/octet-stream'}),can=!native()&&navigator.canShare?.({files:[file]});
+  $('#toast').classList.remove('on');
+  const m=modal(`<h3>Backup ready</h3><small class="mu" style="margin:0 4px 6px">${fmt(out.size)}. It’s encrypted with your current password. On the new device, open Secure Cell and choose “Restore from a backup file”.</small><button class="li" data-a="s">${ic('up')} ${native()?'Save or share…':'Save to this device'}</button>${can?`<button class="li" data-a="h">${ic('up')} Share…</button>`:''}`);
+  acts(m,{s:()=>native()?nativeShare(file).catch(()=>toast('Couldn’t share the backup')):saveBlob(file,name),h:()=>navigator.share({files:[file]}).catch(()=>{})})
+ }catch{toast('Couldn’t create the backup')}}
+async function restore(file){let man;
+ try{const n=new DataView(await file.slice(-4).arrayBuffer()).getUint32(0);man=JSON.parse(dec.decode(await file.slice(-4-n,-4).arrayBuffer()));if(man.app!='securecell')throw 0}catch{return toast('That isn’t a Secure Cell backup file')}
+ try{toast('Restoring…',1);for(const s of['meta','blob','cfg'])await tx(s,'readwrite',o=>o.clear());
+  let off=0;for(const b of man.blobs){await put('blob',b.id,{iv:unb64(b.iv),data:await file.slice(off,off+b.len).arrayBuffer()});off+=b.len}
+  for(const m of man.meta)await put('meta',m.id,{id:m.id,iv:unb64(m.iv),data:unb64(m.data).buffer});
+  auth={salt:unb64(man.auth.salt),check:{iv:unb64(man.auth.check.iv),data:unb64(man.auth.check.data).buffer}};await put('cfg','auth',auth);
+  lockUI();toast('Restored. Enter the password from your old device.');return true
+ }catch{toast('Restore failed. Try the file again.')}}
+$('#st').onclick=settings;
+$('#rs2').onclick=()=>{const go=()=>$('#ri').click();if(!auth)return go();const m=modal(`<h3>Replace this Secure Cell?</h3><small class="mu" style="margin:0 4px">Restoring a backup deletes everything stored in Secure Cell on this device.</small><div class="row"><button class="g" id="qc">Cancel</button><button id="qo" style="background:#e5484d;color:#fff">Replace</button></div>`);$('#qc').onclick=()=>m.hidden=true;$('#qo').onclick=()=>{m.hidden=true;go()}};
+$('#ri').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&await restore(f)&&key)lock()};
+/* ---------- lock / unlock ---------- */
+function lock(){key=null;items=[];cwd=null;closeView();$('#modal').hidden=true;$('#app').hidden=true;$('#lock').hidden=false;$('#p1').value=$('#p2').value='';$('#q').value='';$('#err').textContent='';clearTimeout(idle)}
+$('#lk').onclick=lock;
+function arm(){if(key){clearTimeout(idle);idle=setTimeout(lock,3e5)}}
+['pointerdown','keydown'].forEach(n=>addEventListener(n,arm,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!key)return;if(document.hidden)hid=Date.now();else if(Date.now()-hid>3e4)lock()});
+async function unlock(){const p=$('#p1').value,err=$('#err');err.textContent='';
+ if(!window.crypto?.subtle)return err.textContent='This page needs a secure context (https or an app WebView).';
+ try{
+  if(!auth){if(!p)return err.textContent='Enter a password.';if(p!==$('#p2').value)return err.textContent='Passwords don’t match.';
+   const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);auth={salt,check:await seal(enc.encode('ok'))};await put('cfg','auth',auth);navigator.storage?.persist?.()}
+  else{key=await derive(p,auth.salt);await unseal(auth.check)}
+ }catch{key=null;await new Promise(r=>setTimeout(r,700));$('.lc').classList.remove('shake');void $('.lc').offsetWidth;$('.lc').classList.add('shake');return err.textContent='Wrong password.'}
+ await load();$('#lock').hidden=true;$('#app').hidden=false;render();arm()}
+$('#go').onclick=unlock;$('#p1').onkeydown=$('#p2').onkeydown=e=>{if(e.key=='Enter')unlock()};
+function lockUI(){const s=!auth;$('#p2').hidden=!s;$('#rs2').hidden=!s;$('#go').textContent=s?'Create password':'Unlock';$('#lt').textContent='Secure Cell';$('#ls').textContent=s?'Choose any password you like. It can’t be recovered if you forget it.':'Enter your password to open your files.'}
+(async()=>{try{db=await idb();auth=await get('cfg','auth')}catch{$('#ls').textContent='Storage is blocked here. Open this file directly in Chrome, Edge or Firefox, or run it inside your app.';$('#p1').disabled=$('#go').disabled=true;return}lockUI()})();
+</script></body></html>
